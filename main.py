@@ -121,13 +121,23 @@ def init_db():
             )
         """)
 
-        # cria um usuário admin de exemplo se o banco estiver vazio, só pra facilitar o primeiro teste
-        # Em produção, defina ADMIN_EMAIL e ADMIN_SENHA como variáveis de ambiente no Render.
-        existe = db.execute("SELECT COUNT(*) as c FROM usuarios").fetchone()["c"]
-        if existe == 0:
-            admin_email = os.environ.get("ADMIN_EMAIL", "admin@bolao.com")
-            admin_senha = os.environ.get("ADMIN_SENHA", "admin123")
-            senha_hash = hash_senha(admin_senha)
+        # cria (ou atualiza a senha) do usuário admin com base nas variáveis de ambiente.
+        # Isso garante que, mesmo que o admin já exista, a senha sempre fica
+        # sincronizada com o valor atual de ADMIN_SENHA configurado no Render.
+        admin_email = os.environ.get("ADMIN_EMAIL", "admin@bolao.com")
+        admin_senha = os.environ.get("ADMIN_SENHA", "admin123")
+        senha_hash = hash_senha(admin_senha)
+
+        admin_existente = db.execute(
+            "SELECT id FROM usuarios WHERE email = ? AND is_admin = 1", (admin_email,)
+        ).fetchone()
+
+        if admin_existente:
+            db.execute(
+                "UPDATE usuarios SET senha_hash = ? WHERE id = ?",
+                (senha_hash, admin_existente["id"]),
+            )
+        else:
             db.execute(
                 "INSERT INTO usuarios (nome, email, senha_hash, is_admin, criado_em) VALUES (?, ?, ?, 1, ?)",
                 ("Admin", admin_email, senha_hash, datetime.now(timezone.utc).isoformat()),
