@@ -1,0 +1,7 @@
+fastapi
+uvicorn[standard]
+bcrypt
+python-jose
+python-multipart
+email-validator
+requests

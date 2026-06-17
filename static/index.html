@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bolão da Galera</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap');
+
+  :root {
+    --bg: #14181c;
+    --bg-card: #1d2329;
+    --bg-card-hover: #232a31;
+    --line: #2b333b;
+    --text: #eef1f3;
+    --text-dim: #8b95a0;
+    --accent: #d8ff3e;
+    --accent-dim: #9aab2c;
+    --win: #3ecf8e;
+    --lose: #ff5d5d;
+    --gold: #ffc94d;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; position: relative; }
+
+  /* ---------- HEADER ---------- */
+  header {
+    padding: 20px 20px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand { display: flex; align-items: baseline; gap: 8px; }
+  .brand-mark {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 18px;
+    letter-spacing: -0.5px;
+  }
+  .brand-mark span { color: var(--accent); }
+  .brand-sub { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; }
+  .user-pill {
+    font-size: 12px;
+    color: var(--text-dim);
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    padding: 6px 12px;
+    cursor: pointer;
+    background: none;
+    font-family: inherit;
+  }
+  .user-pill:hover { border-color: var(--accent-dim); color: var(--text); }
+
+  /* ---------- NAV ---------- */
+  nav {
+    display: flex;
+    gap: 4px;
+    padding: 20px 20px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 0 0 14px;
+    cursor: pointer;
+    position: relative;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .nav-btn.active { color: var(--text); }
+  .nav-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  main { flex: 1; padding: 20px; padding-bottom: 100px; }
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ---------- ROUND HEADER ---------- */
+  .round-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .round-title { font-size: 13px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; }
+  .round-deadline { font-size: 12px; color: var(--gold); font-weight: 600; }
+
+  /* ---------- MATCH CARD ---------- */
+  .match-card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .match-meta {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .match-row { display: flex; align-items: center; gap: 10px; }
+  .team { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .team-badge {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    background: var(--line);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .team-name { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .team.right { flex-direction: row-reverse; text-align: right; }
+
+  .score-input {
+    width: 44px; height: 44px;
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Roboto Mono', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .score-input:focus { outline: none; border-color: var(--accent); }
+  .score-input:disabled { color: var(--text-dim); border-color: var(--line); background: transparent; }
+  .score-sep { color: var(--text-dim); font-size: 18px; flex-shrink: 0; }
+
+  .match-footer {
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .points-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 100px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .points-tag.exact { background: rgba(216,255,62,0.15); color: var(--accent); }
+  .points-tag.partial { background: rgba(62,207,142,0.15); color: var(--win); }
+  .points-tag.zero { background: rgba(255,93,93,0.12); color: var(--lose); }
+  .points-tag.pending { background: var(--line); color: var(--text-dim); }
+
+  .save-btn {
+    background: var(--accent);
+    color: #14181c;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 10px 18px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 4px;
+  }
+  .save-btn:active { transform: scale(0.98); }
+  .save-btn:disabled { background: var(--line); color: var(--text-dim); cursor: default; }
+
+  /* ---------- RANKING ---------- */
+  .rank-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    margin-bottom: 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+  }
+  .rank-row.me { border-color: var(--accent-dim); background: rgba(216,255,62,0.06); }
+  .rank-pos {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-dim);
+    width: 22px;
+    text-align: center;
+  }
+  .rank-pos.top1 { color: var(--gold); }
+  .rank-pos.top2 { color: #c9d4dc; }
+  .rank-pos.top3 { color: #c98a4d; }
+  .rank-name { flex: 1; font-size: 14px; font-weight: 600; }
+  .rank-sub { font-size: 11px; color: var(--text-dim); }
+  .rank-pts { font-family: 'Roboto Mono', monospace; font-size: 16px; font-weight: 700; color: var(--accent); }
+
+  /* ---------- AUTH ---------- */
+  .auth-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 40px 24px;
+  }
+  .auth-logo { font-family: 'Archivo Black', sans-serif; font-size: 32px; margin-bottom: 4px; letter-spacing: -1px; }
+  .auth-logo span { color: var(--accent); }
+  .auth-tag { font-size: 13px; color: var(--text-dim); margin-bottom: 36px; text-align: center; }
+  .auth-form { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 12px; }
+  .field-label { font-size: 12px; color: var(--text-dim); margin-bottom: 4px; display: block; font-weight: 500; }
+  .text-input {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    padding: 12px 14px;
+  }
+  .text-input:focus { outline: none; border-color: var(--accent); }
+  .primary-btn {
+    background: var(--accent);
+    color: #14181c;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 13px;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .switch-auth { text-align: center; font-size: 13px; color: var(--text-dim); margin-top: 18px; }
+  .switch-auth button { background: none; border: none; color: var(--accent); font-weight: 600; cursor: pointer; font-size: 13px; font-family: inherit; }
+  .error-msg { color: var(--lose); font-size: 12px; min-height: 16px; }
+
+  /* ---------- EMPTY STATE ---------- */
+  .empty { text-align: center; padding: 60px 20px; color: var(--text-dim); }
+  .empty-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .empty-sub { font-size: 13px; }
+
+  /* ---------- TOAST ---------- */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--text);
+    color: var(--bg);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 11px 20px;
+    border-radius: 100px;
+    opacity: 0;
+    transition: all 0.25s ease;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 100;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ---------- SECTION TITLE ---------- */
+  .section-title { font-size: 13px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; margin: 28px 0 12px; }
+  .section-title:first-child { margin-top: 0; }
+
+  /* ---------- RULES NOTE ---------- */
+  .rules-note {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 20px;
+  }
+  .rules-note b { color: var(--text); }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ===================== AUTH VIEW ===================== -->
+  <div id="auth-screen" class="auth-wrap">
+    <div class="auth-logo">BOLÃO<span>.</span></div>
+    <div class="auth-tag">Chuta o placar, ganha o prêmio.</div>
+
+    <form id="login-form" class="auth-form">
+      <div>
+        <label class="field-label">E-mail</label>
+        <input type="email" id="login-email" class="text-input" placeholder="seu@email.com" required>
+      </div>
+      <div>
+        <label class="field-label">Senha</label>
+        <input type="password" id="login-password" class="text-input" placeholder="••••••••" required>
+      </div>
+      <div class="error-msg" id="login-error"></div>
+      <button type="submit" class="primary-btn">Entrar</button>
+    </form>
+
+    <form id="register-form" class="auth-form" style="display:none;">
+      <div>
+        <label class="field-label">Nome</label>
+        <input type="text" id="reg-name" class="text-input" placeholder="Seu nome" required>
+      </div>
+      <div>
+        <label class="field-label">E-mail</label>
+        <input type="email" id="reg-email" class="text-input" placeholder="seu@email.com" required>
+      </div>
+      <div>
+        <label class="field-label">Senha</label>
+        <input type="password" id="reg-password" class="text-input" placeholder="mínimo 6 caracteres" required>
+      </div>
+      <div class="error-msg" id="register-error"></div>
+      <button type="submit" class="primary-btn">Criar conta</button>
+    </form>
+
+    <div class="switch-auth">
+      <span id="switch-text">Não tem conta?</span>
+      <button id="switch-btn" onclick="toggleAuthMode()">Cadastre-se</button>
+    </div>
+  </div>
+
+  <!-- ===================== MAIN APP ===================== -->
+  <div id="main-screen" style="display:none;">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">BOLÃO<span>.</span></div>
+      </div>
+      <button class="user-pill" id="user-pill" onclick="logout()">Sair</button>
+    </header>
+
+    <nav>
+      <button class="nav-btn active" data-view="palpites" onclick="switchView('palpites')">Palpites</button>
+      <button class="nav-btn" data-view="ranking" onclick="switchView('ranking')">Ranking</button>
+      <button class="nav-btn" data-view="regras" onclick="switchView('regras')">Regras</button>
+    </nav>
+
+    <main>
+      <!-- PALPITES -->
+      <div class="view active" id="view-palpites">
+        <div class="round-bar">
+          <div class="round-title" id="round-title">Rodada 1</div>
+          <div class="round-deadline" id="round-deadline"></div>
+        </div>
+        <div id="matches-list"></div>
+      </div>
+
+      <!-- RANKING -->
+      <div class="view" id="view-ranking">
+        <div class="section-title">Classificação geral</div>
+        <div id="ranking-list"></div>
+      </div>
+
+      <!-- REGRAS -->
+      <div class="view" id="view-regras">
+        <div class="section-title">Como funciona a pontuação</div>
+        <div class="rules-note">
+          <b>10 pontos</b> — você acertou o placar exato (ex: chutou 2x1 e saiu 2x1).<br><br>
+          <b>5 pontos</b> — você acertou o vencedor e a diferença de gols, mas não o placar cravado.<br><br>
+          <b>3 pontos</b> — você acertou só quem venceu (ou o empate), sem acertar o placar.<br><br>
+          <b>0 pontos</b> — chutou errado tudo.<br><br>
+          Os palpites travam automaticamente no horário de início de cada jogo. Depois disso não dá mais pra editar.
+        </div>
+      </div>
+    </main>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   ESTADO + MOCK DATA
+   Troque as funções marcadas com "API:" por fetch() reais
+   quando o backend FastAPI estiver no ar.
+   ============================================================ */
+
+// Detecta automaticamente a URL da API: usa a mesma origem de onde a página
+// foi carregada. Funciona tanto em localhost quanto hospedado no Render,
+// sem precisar trocar nada manualmente.
+const API_BASE = window.location.origin;
+
+let currentUser = null;
+let authMode = "login";
+
+// (Os dados de jogos e ranking agora vêm da API real — não há mais mock aqui.)
+
+/* ============================================================
+   API: AUTENTICAÇÃO
+   ============================================================ */
+
+async function apiLogin(email, password) {
+  const res = await fetch(`${API_BASE}/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, senha: password })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "E-mail ou senha incorretos");
+  }
+  const data = await res.json();
+  return { token: data.token, user: { name: data.usuario.nome, email: data.usuario.email, isAdmin: data.usuario.is_admin } };
+}
+
+async function apiRegister(name, email, password) {
+  const res = await fetch(`${API_BASE}/auth/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nome: name, email, senha: password })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Erro ao cadastrar");
+  }
+  const data = await res.json();
+  return { token: data.token, user: { name: data.usuario.nome, email: data.usuario.email } };
+}
+
+/* ============================================================
+   API: JOGOS E PALPITES
+   ============================================================ */
+
+async function apiGetMatches() {
+  const res = await fetch(`${API_BASE}/jogos`, { headers: authHeaders() });
+  if (!res.ok) throw new Error("Não foi possível carregar os jogos");
+  const jogos = await res.json();
+
+  // traduz o formato da API para o formato que a tela usa
+  return jogos.map(j => ({
+    id: j.id,
+    home: j.time_casa,
+    away: j.time_fora,
+    homeAbbr: abreviar(j.time_casa),
+    awayAbbr: abreviar(j.time_fora),
+    kickoff: j.data_hora,
+    myGuess: {
+      home: j.meu_palpite ? j.meu_palpite.placar_casa : null,
+      away: j.meu_palpite ? j.meu_palpite.placar_fora : null,
+    },
+    locked: j.travado,
+    result: j.finalizado ? { home: j.placar_casa, away: j.placar_fora } : null,
+    pontosGanhos: j.meu_palpite ? j.meu_palpite.pontos : null,
+  }));
+}
+
+function abreviar(nomeTime) {
+  return nomeTime.substring(0, 3).toUpperCase();
+}
+
+async function apiSaveGuess(matchId, home, away) {
+  const res = await fetch(`${API_BASE}/palpites`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify({ jogo_id: matchId, placar_casa: home, placar_fora: away })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Não foi possível salvar o palpite");
+  }
+  return await res.json();
+}
+
+async function apiGetRanking() {
+  const res = await fetch(`${API_BASE}/ranking`, { headers: authHeaders() });
+  if (!res.ok) throw new Error("Não foi possível carregar o ranking");
+  const ranking = await res.json();
+
+  return ranking.map(r => ({
+    name: r.sou_eu ? `${r.nome} (você)` : r.nome,
+    points: r.pontos,
+    rounds: r.jogos_pontuados,
+    souEu: r.sou_eu,
+  }));
+}
+
+function authHeaders() {
+  const token = localStorage.getItem("bolao_token");
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+/* ============================================================
+   AUTH UI
+   ============================================================ */
+
+function toggleAuthMode() {
+  authMode = authMode === "login" ? "register" : "login";
+  document.getElementById("login-form").style.display = authMode === "login" ? "flex" : "none";
+  document.getElementById("register-form").style.display = authMode === "register" ? "flex" : "none";
+  document.getElementById("switch-text").textContent = authMode === "login" ? "Não tem conta?" : "Já tem conta?";
+  document.getElementById("switch-btn").textContent = authMode === "login" ? "Cadastre-se" : "Entrar";
+}
+
+document.getElementById("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const errEl = document.getElementById("login-error");
+  errEl.textContent = "";
+  const email = document.getElementById("login-email").value;
+  const password = document.getElementById("login-password").value;
+  try {
+    const { token, user } = await apiLogin(email, password);
+    localStorage.setItem("bolao_token", token);
+    currentUser = user;
+    enterApp();
+  } catch (err) {
+    errEl.textContent = err.message;
+  }
+});
+
+document.getElementById("register-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const errEl = document.getElementById("register-error");
+  errEl.textContent = "";
+  const name = document.getElementById("reg-name").value;
+  const email = document.getElementById("reg-email").value;
+  const password = document.getElementById("reg-password").value;
+  try {
+    const { token, user } = await apiRegister(name, email, password);
+    localStorage.setItem("bolao_token", token);
+    currentUser = user;
+    enterApp();
+  } catch (err) {
+    errEl.textContent = err.message;
+  }
+});
+
+function logout() {
+  localStorage.removeItem("bolao_token");
+  currentUser = null;
+  document.getElementById("main-screen").style.display = "none";
+  document.getElementById("auth-screen").style.display = "flex";
+}
+
+function enterApp() {
+  document.getElementById("auth-screen").style.display = "none";
+  document.getElementById("main-screen").style.display = "block";
+  document.getElementById("user-pill").textContent = currentUser.name + " · Sair";
+  loadMatches();
+  loadRanking();
+}
+
+/* ============================================================
+   NAVEGAÇÃO
+   ============================================================ */
+
+function switchView(viewName) {
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === viewName));
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById("view-" + viewName).classList.add("active");
+}
+
+/* ============================================================
+   RENDER: PALPITES
+   ============================================================ */
+
+function formatKickoff(iso) {
+  const d = new Date(iso);
+  const dia = d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+  const hora = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  return `${dia} · ${hora}`;
+}
+
+function calcPoints(match) {
+  if (!match.result || match.myGuess.home === null) return null;
+  const g = match.myGuess, r = match.result;
+  if (g.home === r.home && g.away === r.away) return { points: 10, tag: "exact", label: "Cravou! +10" };
+  const gDiff = g.home - g.away, rDiff = r.home - r.away;
+  const gWinner = Math.sign(gDiff), rWinner = Math.sign(rDiff);
+  if (gWinner === rWinner && gDiff === rDiff) return { points: 5, tag: "partial", label: "+5 pontos" };
+  if (gWinner === rWinner) return { points: 3, tag: "partial", label: "+3 pontos" };
+  return { points: 0, tag: "zero", label: "0 pontos" };
+}
+
+async function loadMatches() {
+  const matches = await apiGetMatches();
+  const container = document.getElementById("matches-list");
+
+  if (matches.length === 0) {
+    container.innerHTML = `<div class="empty"><div class="empty-title">Nenhum jogo nessa rodada</div><div class="empty-sub">Volta aqui quando a próxima rodada for cadastrada.</div></div>`;
+    return;
+  }
+
+  // ordena: jogos abertos primeiro
+  const sorted = [...matches].sort((a, b) => a.locked - b.locked);
+
+  container.innerHTML = sorted.map(m => {
+    const pts = calcPoints(m);
+    let tagHtml = `<span class="points-tag pending">Aguardando palpite</span>`;
+    if (m.myGuess.home !== null && !m.locked) tagHtml = `<span class="points-tag pending">Palpite salvo</span>`;
+    if (m.locked && !m.result) tagHtml = `<span class="points-tag pending">Fechado</span>`;
+    if (pts) tagHtml = `<span class="points-tag ${pts.tag}">${pts.label}</span>`;
+
+    return `
+      <div class="match-card">
+        <div class="match-meta">
+          <span>${formatKickoff(m.kickoff)}</span>
+          <span>${m.locked ? "Encerrado" : "Aberto"}</span>
+        </div>
+        <div class="match-row">
+          <div class="team">
+            <div class="team-badge">${m.homeAbbr}</div>
+            <div class="team-name">${m.home}</div>
+          </div>
+          <input type="number" min="0" max="20" class="score-input"
+            id="home-${m.id}" value="${m.myGuess.home ?? ''}"
+            ${m.locked ? "disabled" : ""} placeholder="-">
+          <span class="score-sep">×</span>
+          <input type="number" min="0" max="20" class="score-input"
+            id="away-${m.id}" value="${m.myGuess.away ?? ''}"
+            ${m.locked ? "disabled" : ""} placeholder="-">
+          <div class="team right">
+            <div class="team-badge">${m.awayAbbr}</div>
+            <div class="team-name">${m.away}</div>
+          </div>
+        </div>
+        <div class="match-footer">
+          ${tagHtml}
+        </div>
+        ${!m.locked ? `<button class="save-btn" onclick="saveGuess(${m.id})">Salvar palpite</button>` : ""}
+        ${m.locked && m.result ? `<div style="margin-top:10px; font-size:12px; color:var(--text-dim);">Resultado: <b style="color:var(--text)">${m.result.home} × ${m.result.away}</b></div>` : ""}
+      </div>
+    `;
+  }).join("");
+}
+
+async function saveGuess(matchId) {
+  const homeVal = document.getElementById(`home-${matchId}`).value;
+  const awayVal = document.getElementById(`away-${matchId}`).value;
+  if (homeVal === "" || awayVal === "") {
+    showToast("Preenche os dois placares antes de salvar");
+    return;
+  }
+  await apiSaveGuess(matchId, parseInt(homeVal), parseInt(awayVal));
+  showToast("Palpite salvo!");
+  loadMatches();
+}
+
+/* ============================================================
+   RENDER: RANKING
+   ============================================================ */
+
+async function loadRanking() {
+  const ranking = await apiGetRanking();
+  const sorted = [...ranking].sort((a, b) => b.points - a.points);
+  const container = document.getElementById("ranking-list");
+
+  container.innerHTML = sorted.map((p, i) => {
+    const pos = i + 1;
+    const posClass = pos === 1 ? "top1" : pos === 2 ? "top2" : pos === 3 ? "top3" : "";
+    const isMe = p.souEu;
+    return `
+      <div class="rank-row ${isMe ? 'me' : ''}">
+        <div class="rank-pos ${posClass}">${pos}</div>
+        <div style="flex:1;">
+          <div class="rank-name">${p.name}</div>
+          <div class="rank-sub">${p.rounds} rodadas jogadas</div>
+        </div>
+        <div class="rank-pts">${p.points}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+
+function showToast(msg) {
+  const toast = document.getElementById("toast");
+  toast.textContent = msg;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 2200);
+}
+
+/* ============================================================
+   VERIFICAÇÃO DE SESSÃO AO ABRIR A PÁGINA
+   Se já existe um token salvo, tenta entrar direto sem pedir login.
+   ============================================================ */
+
+async function verificarSessaoExistente() {
+  const token = localStorage.getItem("bolao_token");
+  if (!token) return;
+
+  try {
+    const res = await fetch(`${API_BASE}/auth/me`, { headers: authHeaders() });
+    if (!res.ok) throw new Error("sessão expirada");
+    const data = await res.json();
+    currentUser = { name: data.nome, email: data.email, isAdmin: data.is_admin };
+    enterApp();
+  } catch {
+    localStorage.removeItem("bolao_token");
+  }
+}
+
+verificarSessaoExistente();
+
+</script>
+</body>
+</html>

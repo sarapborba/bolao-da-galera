@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: bolao-da-galera
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@bolao.com
+      - key: ADMIN_SENHA
+        sync: false
